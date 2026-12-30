@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090c">
+<title>LADYBABY 2026 My TOP3 Maker</title>
+<style>
+:root{color-scheme:dark;--bg:#09090c;--panel:#15151b;--line:#34343d;--silver:#d8d5e0;--muted:#a7a3b0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20202a 0,#09090c 58%);color:#f6f4f8;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;min-height:100vh}
+main{width:min(100% - 28px,760px);margin:0 auto;padding:28px 0 44px}.head{text-align:center;margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:.28em;color:#bdb8c9}.head h1{font-family:Georgia,serif;font-weight:400;letter-spacing:.08em;font-size:clamp(25px,6vw,38px);margin:8px 0 5px}.head p{font-size:13px;color:var(--muted);margin:0}
+.layout{display:grid;gap:20px}.preview-wrap{background:#050507;border:1px solid #33323b;border-radius:14px;padding:8px;box-shadow:0 18px 50px #0009}.preview{display:block;width:100%;height:auto;border-radius:7px}
+.editor{background:linear-gradient(145deg,#1b1b22,#101015);border:1px solid var(--line);border-radius:14px;padding:18px}.editor h2{font-size:13px;letter-spacing:.16em;font-weight:600;color:#d6d2dd;margin:0 0 15px}.field{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:12px;margin:12px 0}.rank{font-family:Georgia,serif;font-size:22px;color:#d8c18a;text-align:center}.field:nth-of-type(3) .rank{color:#c7c5d0}.field:nth-of-type(4) .rank{color:#c98d78}input{width:100%;background:#09090d;border:1px solid #45434e;border-radius:8px;color:#fff;padding:13px 14px;font-size:16px;outline:none}input:focus{border-color:#c9b8df;box-shadow:0 0 0 2px #c9b8df22}input::placeholder{color:#77737e}.hint{font-size:11px;color:#96919e;margin:14px 0 0 66px;line-height:1.6}
+.actions{display:flex;gap:10px;margin-top:18px}.actions button{flex:1;border:1px solid #aaa2b5;border-radius:9px;padding:14px 12px;font-size:14px;font-weight:700;cursor:pointer}.primary{background:linear-gradient(110deg,#e2d9ed,#a99abf);color:#15121b}.secondary{background:#17171d;color:#e7e2ec;border-color:#484550!important}.actions button:active{transform:translateY(1px)}.foot{text-align:center;color:#77737f;font-size:11px;margin-top:17px}
+@media(min-width:700px){.layout{grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);align-items:start}.preview-wrap{position:sticky;top:18px}.editor{padding:20px 17px}.actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+<header class="head"><div class="eyebrow">LADYBABY · 2026 RELEASES</div><h1>MY TOP 3 MAKER</h1><p>今年のベストソングを3曲選んで、画像に書き込もう。</p></header>
+<section class="layout">
+  <div class="preview-wrap"><canvas id="poster" class="preview" aria-label="TOP3画像プレビュー"></canvas></div>
+  <div class="editor">
+    <h2>RANKING / 曲名を入力</h2>
+    <label class="field"><span class="rank">01</span><input id="song1" maxlength="48" placeholder="1位の曲名" autocomplete="off"></label>
+    <label class="field"><span class="rank">02</span><input id="song2" maxlength="48" placeholder="2位の曲名" autocomplete="off"></label>
+    <label class="field"><span class="rank">03</span><input id="song3" maxlength="48" placeholder="3位の曲名" autocomplete="off"></label>
+    <p class="hint">入力した曲名は左の画像にリアルタイムで反映されます。空欄のままでもOK。</p>
+    <div class="actions"><button class="primary" id="download">画像を保存する ↓</button><button class="secondary" id="reset">入力をリセット</button></div>
+    <p class="foot">画像は端末内で生成されます。入力内容は送信・保存されません。</p>
+  </div>
+</section>
+</main>
+<script>
+const canvas=document.getElementById('poster');
+const ctx=canvas.getContext('2d');
+const base=new Image();base.src='assets/poster.png';
+const rows=[{id:'song1',y:604},{id:'song2',y:797},{id:'song3',y:991}];
+function draw(){
+ if(!base.complete||!base.naturalWidth)return;
+ canvas.width=base.naturalWidth;canvas.height=base.naturalHeight;
+ ctx.drawImage(base,0,0);
+ rows.forEach(({id,y})=>{
+  const value=document.getElementById(id).value.trim();if(!value)return;
+  let size=62;
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const maxWidth=870;
+  ctx.font=`600 ${size}px "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif`;
+  while(ctx.measureText(value).width>maxWidth&&size>26){size-=2;ctx.font=`600 ${size}px "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif`;}
+  ctx.shadowColor='#000';ctx.shadowBlur=5;ctx.shadowOffsetY=2;
+  ctx.fillStyle='#f4f0f8';ctx.fillText(value,720,y,maxWidth);
+  ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+ });
+}
+base.onload=draw;
+rows.forEach(({id})=>document.getElementById(id).addEventListener('input',draw));
+document.getElementById('reset').addEventListener('click',()=>{rows.forEach(({id})=>document.getElementById(id).value='');draw();});
+document.getElementById('download').addEventListener('click',()=>{draw();const a=document.createElement('a');a.download='LADYBABY_2026_My_TOP3.png';a.href=canvas.toDataURL('image/png');a.click();});
+</script>
+</body>
+</html>
